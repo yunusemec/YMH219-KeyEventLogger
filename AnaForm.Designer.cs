@@ -35,6 +35,10 @@ partial class AnaForm
     private ToolStripStatusLabel durumEtiketi = null!;
     private ToolStripStatusLabel sayiEtiketi = null!;
 
+    private ContextMenuStrip listeMenusu = null!;
+    private ToolStripMenuItem mnuSeciliKopyala = null!;
+    private ToolStripMenuItem mnuTumunuKopyala = null!;
+
     protected override void Dispose(bool disposing)
     {
         if (disposing && components != null)
@@ -76,6 +80,9 @@ partial class AnaForm
         durumSeridi = new StatusStrip();
         durumEtiketi = new ToolStripStatusLabel();
         sayiEtiketi = new ToolStripStatusLabel();
+        listeMenusu = new ContextMenuStrip(components);
+        mnuSeciliKopyala = new ToolStripMenuItem();
+        mnuTumunuKopyala = new ToolStripMenuItem();
 
         SuspendLayout();
 
@@ -176,6 +183,11 @@ partial class AnaForm
         lstOlaylar.HideSelection = false;
         lstOlaylar.Font = new Font("Consolas", 9.75F);
         lstOlaylar.Columns.AddRange(new[] { colZaman, colOlay, colTus, colYardimci });
+
+        mnuSeciliKopyala.Text = "Seçili satırları panoya kopyala";
+        mnuTumunuKopyala.Text = "Listedeki tüm satırları panoya kopyala";
+        listeMenusu.Items.AddRange(new ToolStripItem[] { mnuSeciliKopyala, mnuTumunuKopyala });
+        lstOlaylar.ContextMenuStrip = listeMenusu;
 
         // ---------- İstatistik paneli ----------
         grpIstatistik.Text = "İstatistikler";

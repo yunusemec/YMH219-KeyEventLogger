@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using KeyEventLogger.Modeller;
 using KeyEventLogger.Servisler;
 
@@ -47,6 +48,8 @@ public partial class AnaForm : Form
         btnKaydet.Click += BtnKaydet_Click;
         btnFiltrele.Click += BtnFiltrele_Click;
         btnFiltreKaldir.Click += BtnFiltreKaldir_Click;
+        mnuSeciliKopyala.Click += MnuSeciliKopyala_Click;
+        mnuTumunuKopyala.Click += MnuTumunuKopyala_Click;
 
         _kayitYoneticisi.KayitEklendi += KayitYoneticisi_KayitEklendi;
         _kayitYoneticisi.DurumDegisti += KayitYoneticisi_DurumDegisti;
@@ -299,6 +302,59 @@ public partial class AnaForm : Form
         {
             // Beklenmeyen bir durumda da uygulama çökmesin.
             HataGoster("Beklenmeyen bir hata oluştu.", hata);
+        }
+    }
+
+    /// <summary>Seçili satırları panoya kopyalar.</summary>
+    private void MnuSeciliKopyala_Click(object? sender, EventArgs e)
+    {
+        if (lstOlaylar.SelectedItems.Count == 0)
+        {
+            DurumYaz("Kopyalanacak satır seçilmedi.");
+            return;
+        }
+
+        var satirlar = lstOlaylar.SelectedItems
+            .Cast<ListViewItem>()
+            .Select(SatiriMetneCevir);
+
+        PanoyaYaz(satirlar, lstOlaylar.SelectedItems.Count);
+    }
+
+    /// <summary>Listede görünen tüm satırları panoya kopyalar.</summary>
+    private void MnuTumunuKopyala_Click(object? sender, EventArgs e)
+    {
+        if (lstOlaylar.Items.Count == 0)
+        {
+            DurumYaz("Liste boş, kopyalanacak satır yok.");
+            return;
+        }
+
+        var satirlar = lstOlaylar.Items
+            .Cast<ListViewItem>()
+            .Select(SatiriMetneCevir);
+
+        PanoyaYaz(satirlar, lstOlaylar.Items.Count);
+    }
+
+    /// <summary>Bir ListView satırını sekmeyle ayrılmış metne çevirir.</summary>
+    private static string SatiriMetneCevir(ListViewItem satir)
+    {
+        return string.Join("\t", satir.SubItems.Cast<ListViewItem.ListViewSubItem>().Select(a => a.Text));
+    }
+
+    /// <summary>Verilen satırları panoya yazar; pano meşgulse kullanıcıyı bilgilendirir.</summary>
+    private void PanoyaYaz(IEnumerable<string> satirlar, int adet)
+    {
+        try
+        {
+            Clipboard.SetText(string.Join(Environment.NewLine, satirlar));
+            DurumYaz($"{adet} satır panoya kopyalandı.");
+        }
+        catch (ExternalException hata)
+        {
+            // Pano başka bir uygulama tarafından kilitlenmiş olabilir.
+            HataGoster("Pano şu anda başka bir uygulama tarafından kullanılıyor.", hata);
         }
     }
 

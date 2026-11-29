@@ -66,6 +66,7 @@ dotnet run
 - **Zaman aralığı filtresi**: iki saat alanı arasına düşen kayıtları listeleme ve filtreyi kaldırma
 - Filtre uygulanmışken kaydetme yapılırsa yalnızca **görünen** kayıtlar dosyaya yazılır
 - Tuşa basma / bırakma olaylarının listede farklı renklerle gösterilmesi
+- Listeye sağ tıklayarak seçili satırları veya tüm listeyi **panoya kopyalama**
 - `Program.cs` içinde `ThreadException` / `UnhandledException` koruması — beklenmedik bir
   hatada uygulama çökmek yerine uyarı penceresi gösterir
 

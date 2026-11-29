@@ -10,9 +10,13 @@ namespace KeyEventLogger;
 public partial class AnaForm : Form
 {
     private readonly KayitYoneticisi _kayitYoneticisi = new();
+    private readonly DosyaKaydedici _dosyaKaydedici = new();
 
     /// <summary>Liste şu anda zaman aralığı filtresiyle mi gösteriliyor?</summary>
     private bool _filtreUygulandi;
+
+    /// <summary>Filtre uygulandığında listede gösterilen kayıtlar.</summary>
+    private IReadOnlyList<TusKaydi> _filtreSonucu = Array.Empty<TusKaydi>();
 
     public AnaForm()
     {
@@ -31,6 +35,7 @@ public partial class AnaForm : Form
         btnBaslat.Click += BtnBaslat_Click;
         btnDurdur.Click += BtnDurdur_Click;
         btnTemizle.Click += BtnTemizle_Click;
+        btnKaydet.Click += BtnKaydet_Click;
         btnFiltrele.Click += BtnFiltrele_Click;
         btnFiltreKaldir.Click += BtnFiltreKaldir_Click;
 
@@ -191,6 +196,7 @@ public partial class AnaForm : Form
         IReadOnlyList<TusKaydi> sonuc = _kayitYoneticisi.AraliktakiKayitlar(baslangic, bitis);
         ListeyiYenidenDoldur(sonuc);
         _filtreUygulandi = true;
+        _filtreSonucu = sonuc;
 
         DurumYaz(sonuc.Count == 0
             ? "Seçilen aralıkta kayıt bulunamadı."
@@ -214,7 +220,88 @@ public partial class AnaForm : Form
         }
 
         _filtreUygulandi = false;
+        _filtreSonucu = Array.Empty<TusKaydi>();
         ListeyiYenidenDoldur(_kayitYoneticisi.Kayitlar);
+    }
+
+    /// <summary>Listede o an gösterilen kayıtları döndürür.</summary>
+    private IReadOnlyList<TusKaydi> GosterilenKayitlar()
+    {
+        return _filtreUygulandi ? _filtreSonucu : _kayitYoneticisi.Kayitlar;
+    }
+
+    /// <summary>Listedeki kayıtları kullanıcının seçtiği .txt dosyasına yazar.</summary>
+    private void BtnKaydet_Click(object? sender, EventArgs e)
+    {
+        IReadOnlyList<TusKaydi> kaydedilecek = GosterilenKayitlar();
+        if (kaydedilecek.Count == 0)
+        {
+            MessageBox.Show(
+                "Kaydedilecek kayıt yok. Önce kaydı başlatıp birkaç tuşa basın.",
+                "Bilgi",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return;
+        }
+
+        using var pencere = new SaveFileDialog
+        {
+            Title = "Tuş kayıtlarını kaydet",
+            Filter = "Metin dosyası (*.txt)|*.txt|Tüm dosyalar (*.*)|*.*",
+            FileName = DosyaKaydedici.VarsayilanDosyaAdi(),
+            AddExtension = true,
+            DefaultExt = "txt",
+            OverwritePrompt = true
+        };
+
+        if (pencere.ShowDialog(this) != DialogResult.OK)
+        {
+            DurumYaz("Kaydetme iptal edildi.");
+            return;
+        }
+
+        try
+        {
+            int yazilan = _dosyaKaydedici.Kaydet(
+                pencere.FileName,
+                kaydedilecek,
+                _kayitYoneticisi.IstatistikOzeti());
+
+            DurumYaz($"{yazilan} kayıt dosyaya yazıldı: {pencere.FileName}");
+            MessageBox.Show(
+                $"{yazilan} kayıt başarıyla kaydedildi.\n\n{pencere.FileName}",
+                "Kaydetme tamamlandı",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (UnauthorizedAccessException hata)
+        {
+            HataGoster("Bu konuma yazma izniniz yok. Farklı bir klasör seçin.", hata);
+        }
+        catch (DirectoryNotFoundException hata)
+        {
+            HataGoster("Seçilen klasör bulunamadı.", hata);
+        }
+        catch (IOException hata)
+        {
+            HataGoster("Dosya yazılırken bir giriş/çıkış hatası oluştu.", hata);
+        }
+        catch (Exception hata)
+        {
+            // Beklenmeyen bir durumda da uygulama çökmesin.
+            HataGoster("Beklenmeyen bir hata oluştu.", hata);
+        }
+    }
+
+    /// <summary>Kullanıcıya anlaşılır bir hata mesajı gösterir ve durum şeridine yazar.</summary>
+    private void HataGoster(string mesaj, Exception hata)
+    {
+        DurumYaz($"Hata: {mesaj}");
+        MessageBox.Show(
+            $"{mesaj}\n\nTeknik ayrıntı: {hata.Message}",
+            "Hata",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Warning);
     }
 
     // ----------------------- Arayüz güncelleme -----------------------

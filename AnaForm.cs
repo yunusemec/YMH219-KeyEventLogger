@@ -22,8 +22,17 @@ public partial class AnaForm : Form
     {
         InitializeComponent();
         OlaylariBagla();
+        FiltreVarsayilanlariniAyarla();
         DurumGostergesiniGuncelle();
         IstatistikleriGuncelle();
+    }
+
+    /// <summary>Filtre alanlarına makul bir başlangıç aralığı yerleştirir.</summary>
+    private void FiltreVarsayilanlariniAyarla()
+    {
+        DateTime simdi = DateTime.Now;
+        dtpBaslangic.Value = simdi;
+        dtpBitis.Value = simdi.AddHours(1);
     }
 
     /// <summary>Denetim olaylarını ilgili metotlara bağlar.</summary>

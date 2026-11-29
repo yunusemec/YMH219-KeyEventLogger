@@ -161,13 +161,13 @@ partial class AnaForm
 
         // ---------- Olay listesi ----------
         colZaman.Text = "Zaman";
-        colZaman.Width = 110;
+        colZaman.Width = 150;
         colOlay.Text = "Olay Türü";
-        colOlay.Width = 110;
+        colOlay.Width = 120;
         colTus.Text = "Tuş";
-        colTus.Width = 150;
+        colTus.Width = 170;
         colYardimci.Text = "Yardımcı Tuşlar";
-        colYardimci.Width = 170;
+        colYardimci.Width = 200;
 
         lstOlaylar.Dock = DockStyle.Fill;
         lstOlaylar.View = View.Details;

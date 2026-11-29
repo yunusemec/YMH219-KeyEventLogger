@@ -279,9 +279,13 @@ public partial class AnaForm : Form
                 kaydedilecek,
                 _kayitYoneticisi.IstatistikOzeti());
 
-            DurumYaz($"{yazilan} kayıt dosyaya yazıldı: {pencere.FileName}");
+            // Not: Tam dosya yolu gösterilmez. Yol, Windows kullanıcı adını ve
+            // klasör yapısını içerdiği için ekran görüntüsü paylaşıldığında
+            // gereksiz kişisel bilgi sızdırır. Kullanıcı klasörü zaten kendisi seçti.
+            string dosyaAdi = Path.GetFileName(pencere.FileName);
+            DurumYaz($"{yazilan} kayıt dosyaya yazıldı: {dosyaAdi}");
             MessageBox.Show(
-                $"{yazilan} kayıt başarıyla kaydedildi.\n\n{pencere.FileName}",
+                $"{yazilan} kayıt başarıyla kaydedildi.\n\nDosya: {dosyaAdi}",
                 "Kaydetme tamamlandı",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
